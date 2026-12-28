@@ -1,0 +1,290 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #FAF7F2;
+  --color-paper-warm: #F5F0E8;
+  --color-sidebar: #F1EFEA;
+  --color-ink: #2B2D2F;
+  --color-ink-muted: #5C5F62;
+  --color-ink-subtle: #8A857C;
+  --color-forest: #3A6B5C;
+  --color-forest-soft: #E8F0ED;
+  --color-terracotta: #C86D51;
+  --color-terracotta-soft: #F9EBE6;
+  --color-line: #E5DFD3;
+  --color-line-strong: #D5CDBE;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --paper-bg: #FAF7F2;
+  --paper-sidebar: #F1EFEA;
+  --paper-ink: #2B2D2F;
+  --paper-forest: #3A6B5C;
+  --paper-terracotta: #C86D51;
+  --paper-rule: rgba(182, 171, 154, 0.36);
+  --paper-margin: rgba(200, 109, 81, 0.42);
+  --line-step: 28px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background-color: var(--paper-bg);
+  color: var(--paper-ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+}
+
+/* Custom calm scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D5CDBE;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B9B0A0;
+}
+
+/* Subtle paper grain & tactile copy-paper surface */
+.copy-paper-shell {
+  position: relative;
+  background-color: #FCF9F4;
+  box-shadow:
+    inset 12px 0 18px -14px rgba(43, 45, 47, 0.14),
+    0 2px 12px rgba(43, 45, 47, 0.04);
+}
+
+.copy-paper-spiral {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 10px;
+  width: 14px;
+  pointer-events: none;
+  z-index: 2;
+  background-image: radial-gradient(circle at 7px 14px, rgba(43, 45, 47, 0.12) 4.2px, rgba(241, 239, 234, 0.8) 4.5px, transparent 5.2px);
+  background-size: 14px 28px;
+  background-repeat: repeat-y;
+}
+
+.copy-paper-ruled {
+  position: relative;
+  background-color: #FCF9F4;
+  background-image:
+    linear-gradient(to right, transparent 0, transparent 58px, var(--paper-margin) 58px, var(--paper-margin) 59.5px, transparent 59.5px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--line-step) - 1px),
+      var(--paper-rule) calc(var(--line-step) - 1px),
+      var(--paper-rule) var(--line-step)
+    );
+  background-position: 0 0, 0 0;
+  background-attachment: local;
+}
+
+/* Tiptap editor aligned cleanly to 28px ruled lines */
+.copy-paper-editor .ProseMirror {
+  outline: none;
+  min-height: calc(var(--line-step) * 20);
+  padding: 0 28px 84px 74px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: var(--line-step);
+  color: #2B2D2F;
+  caret-color: #C86D51;
+}
+
+@media (max-width: 640px) {
+  .copy-paper-ruled {
+    background-image:
+      linear-gradient(to right, transparent 0, transparent 42px, var(--paper-margin) 42px, var(--paper-margin) 43.5px, transparent 43.5px),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(var(--line-step) - 1px),
+        var(--paper-rule) calc(var(--line-step) - 1px),
+        var(--paper-rule) var(--line-step)
+      );
+  }
+  .copy-paper-editor .ProseMirror {
+    padding: 0 16px 84px 54px;
+  }
+}
+
+.copy-paper-editor .ProseMirror p {
+  margin: 0;
+  line-height: var(--line-step);
+  min-height: var(--line-step);
+}
+
+.copy-paper-editor .ProseMirror h1 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: calc(var(--line-step) * 1.5);
+  margin: 0;
+  padding-top: 6px;
+  padding-bottom: 8px;
+  color: #2B2D2F;
+}
+
+.copy-paper-editor .ProseMirror h2 {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: var(--line-step);
+  margin: 0;
+  padding-top: 0;
+  color: #3A6B5C;
+}
+
+.copy-paper-editor .ProseMirror h3 {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: var(--line-step);
+  margin: 0;
+  color: #C86D51;
+}
+
+.copy-paper-editor .ProseMirror ul,
+.copy-paper-editor .ProseMirror ol {
+  margin: 0;
+  padding-left: 20px;
+  line-height: var(--line-step);
+}
+
+.copy-paper-editor .ProseMirror ul {
+  list-style-type: disc;
+}
+
+.copy-paper-editor .ProseMirror ol {
+  list-style-type: decimal;
+}
+
+.copy-paper-editor .ProseMirror li {
+  line-height: var(--line-step);
+}
+
+.copy-paper-editor .ProseMirror blockquote {
+  margin: 14px 0;
+  padding: 6px 14px;
+  border-left: 3px solid #C86D51;
+  background: rgba(249, 235, 230, 0.65);
+  border-radius: 0 6px 6px 0;
+  line-height: var(--line-step);
+  color: #2B2D2F;
+}
+
+.copy-paper-editor .ProseMirror pre {
+  margin: 14px 0;
+  padding: 12px 14px;
+  background: #F1EFEA;
+  border: 1px solid #E5DFD3;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 20px;
+  overflow-x: auto;
+  color: #2B2D2F;
+}
+
+.copy-paper-editor .ProseMirror code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: rgba(43, 45, 47, 0.06);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.copy-paper-editor .ProseMirror pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 12.5px;
+}
+
+.copy-paper-editor .ProseMirror mark {
+  background-color: #F6DF9F;
+  color: #2B2D2F;
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+
+.copy-paper-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #A19B8F;
+  pointer-events: none;
+  height: 0;
+  font-style: italic;
+}
+
+/* Task list inside notebook */
+.copy-paper-editor .ProseMirror ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 2px;
+}
+.copy-paper-editor .ProseMirror ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.copy-paper-editor .ProseMirror ul[data-type='taskList'] li > label {
+  margin-top: 5px;
+  accent-color: #3A6B5C;
+}
+.copy-paper-editor .ProseMirror ul[data-type='taskList'] li[data-checked='true'] > div {
+  text-decoration: line-through;
+  color: #8A857C;
+}
+
+/* Subtle tactile paper-turn transition */
+@keyframes paperTurn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-paper-turn {
+  animation: paperTurn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Rewarding ink-check draw animation */
+@keyframes inkDraw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ink-check-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: inkDraw 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-paper-turn,
+  .ink-check-path {
+    animation: none !important;
+  }
+}
