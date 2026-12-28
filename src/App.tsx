@@ -17,6 +17,7 @@ import { SyllabusSection } from './components/sections/SyllabusSection';
 import { PracticeLabSection } from './components/sections/PracticeLabSection';
 import { RoadmapSection } from './components/sections/RoadmapSection';
 import { BudgetSection } from './components/sections/BudgetSection';
+import { ProfileSection } from './components/sections/ProfileSection';
 import { ALL_MCQS } from './data/mcqBank';
 
 export default function App() {
@@ -100,6 +101,7 @@ export default function App() {
       practice: [],
       roadmap: [],
       budget: [],
+      profile: [],
     };
     for (const c of checklists) {
       bySec[c.sectionId]?.push(c);
@@ -122,6 +124,7 @@ export default function App() {
       practice: practicePct,
       roadmap: pct(sectionChecklists.roadmap),
       budget: pct(sectionChecklists.budget),
+      profile: 100,
     };
   }, [checklists, sectionChecklists, masteredSetting]);
 
@@ -239,6 +242,27 @@ export default function App() {
                   items={sectionChecklists.budget}
                   budgetItems={budgetItems}
                   progress={sectionProgress.budget}
+                />
+              )}
+              {activeSection === 'profile' && (
+                <ProfileSection
+                  overallReadiness={overallReadiness}
+                  masteredCount={
+                    Array.isArray(masteredSetting?.value)
+                      ? (masteredSetting.value as string[]).length
+                      : 0
+                  }
+                  totalMcqs={ALL_MCQS.length}
+                  totalHours={studyLogs.reduce(
+                    (sum, l) =>
+                      sum +
+                      (l.techHours || 0) +
+                      (l.practicalHours || 0) +
+                      (l.gkIqHours || 0) +
+                      (l.revisionHours || 0),
+                    0
+                  )}
+                  streak={streak}
                 />
               )}
             </div>

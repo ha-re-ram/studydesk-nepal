@@ -905,6 +905,23 @@ WHERE salary &lt; (SELECT MAX(salary) FROM Employee);</code></pre>`,
       text: 'Receipts and tracking numbers.',
     },
   },
+  profile: {
+    summary: {
+      title: 'Bio & Interview Intro',
+      html: `<h2>60-Second Panel Introduction</h2><p>Draft and polish your personal introduction for PSC, NRB, NTC, and tech interviews here.</p>`,
+      text: '60-second interview introduction notes.',
+    },
+    formulas: {
+      title: 'Links & Portfolios',
+      html: `<ul><li><strong>GitHub:</strong> </li><li><strong>LinkedIn:</strong> </li><li><strong>Portfolio:</strong> </li></ul>`,
+      text: 'GitHub, LinkedIn, and Portfolio links.',
+    },
+    mistakes: {
+      title: 'Personal Reflection Log',
+      html: `<p>Keep track of weekly wins, energy levels, and adjustments to stay consistent without burnout.</p>`,
+      text: 'Weekly wins and personal reflection log.',
+    },
+  },
 };
 
 export async function ensureDatabaseSeeded(): Promise<void> {

@@ -50,6 +50,12 @@ export const SECTION_META = {
     shortLabel: 'Budget & Docs',
     subtitle: 'Interactive NPR transition calculator, India/Nepal documents & Madhesi quota.',
   },
+  profile: {
+    id: 'profile' as const,
+    label: 'Candidate Profile',
+    shortLabel: 'Profile',
+    subtitle: 'Academic details, license/portal IDs, target exams & study goals.',
+  },
 };
 
 export const NOTE_TABS = [

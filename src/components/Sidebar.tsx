@@ -9,6 +9,7 @@ import {
   Globe2,
   GraduationCap,
   LayoutDashboard,
+  UserCircle2,
   WalletCards,
   X,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ const NAV_ITEMS: { id: SectionId; icon: React.ComponentType<{ className?: string
   { id: 'gateways', icon: Globe2 },
   { id: 'roadmap', icon: Compass },
   { id: 'budget', icon: WalletCards },
+  { id: 'profile', icon: UserCircle2 },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -122,7 +124,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className={`min-w-0 flex-1 truncate text-[13px] ${active ? 'font-semibold' : 'font-medium'}`}>
                     {SECTION_META[id].label}
                   </span>
-                  {id !== 'dashboard' && (
+                  {id !== 'dashboard' && id !== 'profile' && (
                     <span
                       className={`font-mono text-[10.5px] font-medium px-1.5 py-0.2 rounded-md ${
                         pct >= 100

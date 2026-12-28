@@ -5,7 +5,8 @@ export type SectionId =
   | 'syllabus'
   | 'practice'
   | 'roadmap'
-  | 'budget';
+  | 'budget'
+  | 'profile';
 
 export type NoteTabId = 'summary' | 'formulas' | 'mistakes';
 

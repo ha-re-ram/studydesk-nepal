@@ -3,6 +3,12 @@
   "name": "studydesk-nepal",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-28",
+  "routes": [
+    {
+      "pattern": "studydesk-nepal.hareramkushwaha.com.np",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
