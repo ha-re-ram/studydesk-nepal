@@ -99,11 +99,19 @@ export const AITutorModal: React.FC<AITutorModalProps> = ({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ prompt: fullPrompt }),
         });
-        const data = (await res.json()) as { reply?: string; error?: string; detail?: string };
+        const data = (await res.json()) as {
+          reply?: string;
+          modelUsed?: string;
+          error?: string;
+          detail?: string;
+        };
         if (!res.ok) {
-          throw new Error(data.error ? `${data.error}${data.detail ? `: ${data.detail}` : ''}` : `HTTP ${res.status}`);
+          throw new Error(data.error ? `${data.error}${data.detail ? ` (${data.detail})` : ''}` : `HTTP ${res.status}`);
         }
         reply = data.reply ?? reply;
+        if (data.modelUsed && data.modelUsed !== 'gemini-4-hydrogen') {
+          reply = `${reply}\n\n— Answered via ${data.modelUsed}`;
+        }
       } else {
         const res = await fetch(
           'https://generativelanguage.googleapis.com/v1beta/interactions',
