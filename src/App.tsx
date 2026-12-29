@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, setSetting } from './db/database';
 import { ensureDatabaseSeeded } from './db/seed';
 import { getSavedCloudConfig, syncWithCloud } from './db/sync';
+import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme';
 import type { NoteTabId, SectionId, SyncStatus } from './types';
 import { Sidebar } from './components/Sidebar';
 import { FocusBar } from './components/FocusBar';
@@ -20,8 +21,15 @@ import { BudgetSection } from './components/sections/BudgetSection';
 import { ProfileSection } from './components/sections/ProfileSection';
 import { ALL_MCQS } from './data/mcqBank';
 
+type BootState =
+  | { status: 'seeding' }
+  | { status: 'ready' }
+  | { status: 'error'; message: string };
+
 export default function App() {
-  const [ready, setReady] = useState(false);
+  const [boot, setBoot] = useState<BootState>({ status: 'seeding' });
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+  const ready = boot.status === 'ready';
   const [activeSection, setActiveSection] = useState<SectionId>('dashboard');
   const [activeNoteTab, setActiveNoteTab] = useState<string>('summary');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -35,9 +43,21 @@ export default function App() {
     navigator.onLine ? (getSavedCloudConfig() ? 'syncing' : 'local') : 'offline'
   );
 
-  // Seed IndexedDB once on boot
+  // Apply selected theme cleanly via data-theme attribute
   useEffect(() => {
-    void ensureDatabaseSeeded().then(() => setReady(true));
+    applyTheme(theme);
+  }, [theme]);
+
+  // Seed IndexedDB once on boot with explicit error state
+  useEffect(() => {
+    void ensureDatabaseSeeded()
+      .then(() => setBoot({ status: 'ready' }))
+      .catch((err) =>
+        setBoot({
+          status: 'error',
+          message: err instanceof Error ? err.message : 'Unable to initialize offline database.',
+        })
+      );
   }, []);
 
   // Online/offline listeners & auto-sync on reconnect
@@ -140,6 +160,24 @@ export default function App() {
     }
   };
 
+  if (boot.status === 'error') {
+    return (
+      <div className="flex h-full items-center justify-center bg-[#FAF7F2] px-4">
+        <div className="max-w-md rounded-2xl border border-[#E8C5B8] bg-[#FCF9F4] p-6 text-center">
+          <div className="font-serif text-[24px] font-semibold text-[#2B2D2F]">StudyDesk</div>
+          <p className="mt-2 text-[13px] text-[#A65339]">{boot.message}</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-4 rounded-xl bg-[#3A6B5C] px-4 py-2 text-[12.5px] font-medium text-[#FAF7F2] cursor-pointer"
+          >
+            Reload Workspace
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (!ready) {
     return (
       <div className="flex h-full items-center justify-center bg-[#FAF7F2]">
@@ -182,6 +220,8 @@ export default function App() {
           syncStatus={syncStatus}
           onOpenSyncModal={() => setSyncModalOpen(true)}
           onOpenAITutor={() => setAiModalOpen(true)}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           mobileView={mobileView}
           onChangeMobileView={setMobileView}
         />

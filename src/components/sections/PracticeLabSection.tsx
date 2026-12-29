@@ -211,7 +211,12 @@ export const PracticeLabSection: React.FC<PracticeLabSectionProps> = ({ onOpenAI
   const [maskIn, setMaskIn] = useState('');
   const [subIn, setSubIn] = useState('');
   const [hostIn, setHostIn] = useState('');
-  const [subnetResult, setSubnetResult] = useState<'correct' | 'wrong' | null>(null);
+  const [subnetState, setSubnetState] = useState<{ status: 'idle' | 'correct' | 'wrong' }>({
+    status: 'idle',
+  });
+  const subnetResult = subnetState.status === 'idle' ? null : subnetState.status;
+  const setSubnetResult = (r: 'correct' | 'wrong' | null) =>
+    setSubnetState({ status: r ?? 'idle' });
   const [subnetStreak, setSubnetStreak] = useState(0);
 
   const checkSubnet = (e: React.FormEvent) => {

@@ -18,16 +18,56 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* ============================================================
+   LIGHT THEME — Warm Daylight "Calm Paper" Stationery Tokens
+   ============================================================ */
 :root {
   color-scheme: light;
   --paper-bg: #FAF7F2;
+  --paper-surface: #FCF9F4;
+  --paper-elevated: #F5F0E8;
   --paper-sidebar: #F1EFEA;
   --paper-ink: #2B2D2F;
+  --paper-muted: #5C5F62;
+  --paper-subtle: #7A756C;
   --paper-forest: #3A6B5C;
+  --paper-forest-soft: #E8F0ED;
   --paper-terracotta: #C86D51;
+  --paper-terracotta-soft: #F9EBE6;
+  --paper-border: #E3DCCF;
+  --paper-border-strong: #D5CDBE;
   --paper-rule: rgba(182, 171, 154, 0.36);
   --paper-margin: rgba(200, 109, 81, 0.42);
+  --desk-dot: rgba(165, 152, 132, 0.16);
   --line-step: 28px;
+}
+
+/* ============================================================
+   DARK THEME — 5-Rule Crafted Dark Grey Palette (Zero Inversion)
+   1. Base background: #121417 (never pure black)
+   2. Elevation via lighter surfaces: #1C1F24 & #262A31 (no glow)
+   3. Softened text: #E6E8EB titles / #A0A6AE body (WCAG AA ≥ 4.5:1)
+   4. Desaturated brand accents: sage #5F9685 / clay #C2836E
+   5. Same design language, driven cleanly from colour tokens
+   ============================================================ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper-bg: #121417;
+  --paper-surface: #1C1F24;
+  --paper-elevated: #262A31;
+  --paper-sidebar: #181B20;
+  --paper-ink: #E6E8EB;
+  --paper-muted: #A0A6AE;
+  --paper-subtle: #8C939C;
+  --paper-forest: #5F9685;
+  --paper-forest-soft: #1E2D28;
+  --paper-terracotta: #C2836E;
+  --paper-terracotta-soft: #2B211E;
+  --paper-border: #2A2F37;
+  --paper-border-strong: #373D47;
+  --paper-rule: rgba(160, 166, 174, 0.14);
+  --paper-margin: rgba(194, 131, 110, 0.34);
+  --desk-dot: rgba(160, 166, 174, 0.08);
 }
 
 html,
@@ -38,36 +78,65 @@ body,
   color: var(--paper-ink);
   font-family: var(--font-sans);
   line-height: 1.65;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Unified accessible keyboard focus ring across all interactive elements */
+/* Unified accessible keyboard focus ring */
 :where(button, a, input, select, textarea):focus-visible {
   outline: 2px solid var(--paper-terracotta);
   outline-offset: 2px;
 }
 
-/* Quiet architectural desk canvas (subtle warm stationery texture, zero harshness) */
+/* Prevent iOS auto-zoom on form inputs below 16px without cramping desktop */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Custom calm scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--paper-border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--paper-subtle);
+}
+
+/* Quiet architectural desk canvas */
 .desk-canvas {
-  background-color: #FAF7F2;
-  background-image: radial-gradient(rgba(165, 152, 132, 0.16) 0.75px, transparent 0.75px);
+  background-color: var(--paper-bg);
+  background-image: radial-gradient(var(--desk-dot) 0.75px, transparent 0.75px);
   background-size: 20px 20px;
 }
 
-/* Signature printed-sheet surface with restrained physical paper shadow */
+/* Signature printed-sheet surface (uses lighter surface in dark mode, no glowing shadow) */
 .desk-sheet {
-  background-color: #FCF9F4;
-  border: 1px solid #E3DCCF;
+  background-color: var(--paper-surface);
+  border: 1px solid var(--paper-border);
   box-shadow:
     0 1px 2px rgba(43, 45, 47, 0.03),
     0 8px 24px -16px rgba(43, 45, 47, 0.10);
 }
+[data-theme="dark"] .desk-sheet {
+  box-shadow: none;
+}
 
-/* Hairline-ruled ledger list — eliminates nested box clutter */
+/* Hairline-ruled ledger list */
 .desk-ledger > li + li,
 .desk-ledger > button + button {
-  border-top: 1px solid #EBE5D9;
+  border-top: 1px solid var(--paper-border);
 }
 
 /* Subtle active ink-bookmark indicator */
@@ -82,32 +151,21 @@ body,
   bottom: 7px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background-color: #C86D51;
+  background-color: var(--paper-terracotta);
 }
 
-/* Custom calm scrollbars */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #D5CDBE;
-  border-radius: 999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #B9B0A0;
-}
-
-/* Subtle paper grain & tactile copy-paper surface */
+/* ============================================================
+   COPY-PAPER NOTEBOOK SURFACE (Light & Dark Tokens)
+   ============================================================ */
 .copy-paper-shell {
   position: relative;
-  background-color: #FCF9F4;
+  background-color: var(--paper-surface);
   box-shadow:
     inset 12px 0 18px -14px rgba(43, 45, 47, 0.14),
     0 2px 12px rgba(43, 45, 47, 0.04);
+}
+[data-theme="dark"] .copy-paper-shell {
+  box-shadow: none;
 }
 
 .copy-paper-spiral {
@@ -122,10 +180,13 @@ body,
   background-size: 14px 28px;
   background-repeat: repeat-y;
 }
+[data-theme="dark"] .copy-paper-spiral {
+  background-image: radial-gradient(circle at 7px 14px, rgba(230, 232, 235, 0.10) 4.2px, rgba(28, 31, 36, 0.85) 4.5px, transparent 5.2px);
+}
 
 .copy-paper-ruled {
   position: relative;
-  background-color: #FCF9F4;
+  background-color: var(--paper-surface);
   background-image:
     linear-gradient(to right, transparent 0, transparent 58px, var(--paper-margin) 58px, var(--paper-margin) 59.5px, transparent 59.5px),
     repeating-linear-gradient(
@@ -139,7 +200,6 @@ body,
   background-attachment: local;
 }
 
-/* Tiptap editor aligned cleanly to 28px ruled lines */
 .copy-paper-editor .ProseMirror {
   outline: none;
   min-height: calc(var(--line-step) * 20);
@@ -147,8 +207,8 @@ body,
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: var(--line-step);
-  color: #2B2D2F;
-  caret-color: #C86D51;
+  color: var(--paper-ink);
+  caret-color: var(--paper-terracotta);
 }
 
 @media (max-width: 640px) {
@@ -173,7 +233,6 @@ body,
   line-height: var(--line-step);
   min-height: var(--line-step);
 }
-
 .copy-paper-editor .ProseMirror h1 {
   font-family: var(--font-serif);
   font-size: 22px;
@@ -182,101 +241,84 @@ body,
   margin: 0;
   padding-top: 6px;
   padding-bottom: 8px;
-  color: #2B2D2F;
+  color: var(--paper-ink);
 }
-
 .copy-paper-editor .ProseMirror h2 {
   font-family: var(--font-serif);
   font-size: 18px;
   font-weight: 600;
   line-height: var(--line-step);
   margin: 0;
-  padding-top: 0;
-  color: #3A6B5C;
+  color: var(--paper-forest);
 }
-
 .copy-paper-editor .ProseMirror h3 {
   font-family: var(--font-sans);
   font-size: 15px;
   font-weight: 700;
   line-height: var(--line-step);
   margin: 0;
-  color: #C86D51;
+  color: var(--paper-terracotta);
 }
-
 .copy-paper-editor .ProseMirror ul,
 .copy-paper-editor .ProseMirror ol {
   margin: 0;
   padding-left: 20px;
   line-height: var(--line-step);
 }
-
-.copy-paper-editor .ProseMirror ul {
-  list-style-type: disc;
-}
-
-.copy-paper-editor .ProseMirror ol {
-  list-style-type: decimal;
-}
-
-.copy-paper-editor .ProseMirror li {
-  line-height: var(--line-step);
-}
-
+.copy-paper-editor .ProseMirror ul { list-style-type: disc; }
+.copy-paper-editor .ProseMirror ol { list-style-type: decimal; }
+.copy-paper-editor .ProseMirror li { line-height: var(--line-step); }
 .copy-paper-editor .ProseMirror blockquote {
   margin: 14px 0;
   padding: 6px 14px;
-  border-left: 3px solid #C86D51;
-  background: rgba(249, 235, 230, 0.65);
+  border-left: 3px solid var(--paper-terracotta);
+  background: var(--paper-terracotta-soft);
   border-radius: 0 6px 6px 0;
   line-height: var(--line-step);
-  color: #2B2D2F;
+  color: var(--paper-ink);
 }
-
 .copy-paper-editor .ProseMirror pre {
   margin: 14px 0;
   padding: 12px 14px;
-  background: #F1EFEA;
-  border: 1px solid #E5DFD3;
+  background: var(--paper-elevated);
+  border: 1px solid var(--paper-border);
   border-radius: 8px;
   font-family: var(--font-mono);
   font-size: 12.5px;
   line-height: 20px;
   overflow-x: auto;
-  color: #2B2D2F;
+  color: var(--paper-ink);
 }
-
 .copy-paper-editor .ProseMirror code {
   font-family: var(--font-mono);
   font-size: 13px;
-  background: rgba(43, 45, 47, 0.06);
+  background: rgba(128, 128, 128, 0.14);
   padding: 1px 5px;
   border-radius: 4px;
 }
-
 .copy-paper-editor .ProseMirror pre code {
   background: transparent;
   padding: 0;
   font-size: 12.5px;
 }
-
 .copy-paper-editor .ProseMirror mark {
   background-color: #F6DF9F;
   color: #2B2D2F;
   padding: 1px 3px;
   border-radius: 3px;
 }
-
+[data-theme="dark"] .copy-paper-editor .ProseMirror mark {
+  background-color: #4D4325;
+  color: #E6E8EB;
+}
 .copy-paper-editor .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
-  color: #A19B8F;
+  color: var(--paper-subtle);
   pointer-events: none;
   height: 0;
   font-style: italic;
 }
-
-/* Task list inside notebook */
 .copy-paper-editor .ProseMirror ul[data-type='taskList'] {
   list-style: none;
   padding-left: 2px;
@@ -288,39 +330,84 @@ body,
 }
 .copy-paper-editor .ProseMirror ul[data-type='taskList'] li > label {
   margin-top: 5px;
-  accent-color: #3A6B5C;
+  accent-color: var(--paper-forest);
 }
 .copy-paper-editor .ProseMirror ul[data-type='taskList'] li[data-checked='true'] > div {
   text-decoration: line-through;
-  color: #8A857C;
+  color: var(--paper-subtle);
 }
 
-/* Subtle tactile paper-turn transition */
+/* ============================================================
+   DARK MODE TOKEN MAPPING FOR EXISTING UTILITY SURFACES
+   Ensures zero harsh black, zero white flashes, >= 4.5:1 contrast
+   ============================================================ */
+[data-theme="dark"] [class*="bg-[#FAF7F2]"] { background-color: #121417 !important; }
+[data-theme="dark"] [class*="bg-[#FCF9F4]"] { background-color: #1C1F24 !important; }
+[data-theme="dark"] [class*="bg-[#F5F0E8]"] { background-color: #22262D !important; }
+[data-theme="dark"] [class*="bg-[#F1EFEA]"] { background-color: #181B20 !important; }
+[data-theme="dark"] [class*="bg-[#F4F2EC]"] { background-color: #20242B !important; }
+[data-theme="dark"] [class*="bg-[#EFECE4]"],
+[data-theme="dark"] [class*="bg-[#EAE4D9]"],
+[data-theme="dark"] [class*="bg-[#EBE5D9]"],
+[data-theme="dark"] [class*="bg-[#ECE6DB]"],
+[data-theme="dark"] [class*="bg-[#F6F3ED]"] { background-color: #262A31 !important; }
+[data-theme="dark"] [class*="bg-[#E8F0ED]"] { background-color: #1E2D28 !important; }
+[data-theme="dark"] [class*="bg-[#F9EBE6]"] { background-color: #2B211E !important; }
+[data-theme="dark"] [class*="bg-[#3A6B5C]"] { background-color: #3F6E5F !important; }
+[data-theme="dark"] [class*="bg-[#C86D51]"] { background-color: #9F6552 !important; }
+[data-theme="dark"] [class*="bg-[#2B2D2F]"] { background-color: #262A31 !important; }
+
+[data-theme="dark"] [class*="text-[#2B2D2F]"] { color: #E6E8EB !important; }
+[data-theme="dark"] [class*="text-[#4F5255]"],
+[data-theme="dark"] [class*="text-[#5C5F62]"],
+[data-theme="dark"] [class*="text-[#66696C]"] { color: #B4BAC2 !important; }
+[data-theme="dark"] [class*="text-[#7A756C]"],
+[data-theme="dark"] [class*="text-[#8A857C]"],
+[data-theme="dark"] [class*="text-[#A09A8E]"] { color: #A0A6AE !important; }
+[data-theme="dark"] [class*="text-[#3A6B5C]"],
+[data-theme="dark"] [class*="text-[#2F584B]"],
+[data-theme="dark"] [class*="text-[#20453A]"] { color: #7FB2A2 !important; }
+[data-theme="dark"] [class*="text-[#C86D51]"],
+[data-theme="dark"] [class*="text-[#A65339]"],
+[data-theme="dark"] [class*="text-[#8E3F28]"] { color: #D49B86 !important; }
+
+[data-theme="dark"] [class*="border-[#E5DFD3]"],
+[data-theme="dark"] [class*="border-[#E2DCD0]"],
+[data-theme="dark"] [class*="border-[#E0D9CC]"],
+[data-theme="dark"] [class*="border-[#EAE4D9]"],
+[data-theme="dark"] [class*="border-[#EBE5D9]"],
+[data-theme="dark"] [class*="border-[#DDD6C8]"],
+[data-theme="dark"] [class*="border-[#DDD6C7]"],
+[data-theme="dark"] [class*="border-[#DFD8CA]"],
+[data-theme="dark"] [class*="border-[#DCD5C7]"],
+[data-theme="dark"] [class*="border-[#D5CDBE]"] { border-color: #2A2F37 !important; }
+[data-theme="dark"] [class*="border-[#C6D8D1]"] { border-color: #2E443D !important; }
+[data-theme="dark"] [class*="border-[#E8C5B8]"] { border-color: #4A3630 !important; }
+[data-theme="dark"] [class*="divide-[#ECE6DB]"] > * + * { border-color: #2A2F37 !important; }
+
+/* Remove glowing drop shadows in dark mode */
+[data-theme="dark"] [class*="shadow-"] {
+  box-shadow: none !important;
+}
+
+/* Ensure crisp dark-mode backdrop on modals */
+[data-theme="dark"] [class*="bg-[#2B2D2F]/35"] {
+  background-color: rgba(0, 0, 0, 0.58) !important;
+}
+
+/* Animations */
 @keyframes paperTurn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
 .animate-paper-turn {
   animation: paperTurn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Rewarding ink-check draw animation */
 @keyframes inkDraw {
-  from {
-    stroke-dashoffset: 24;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
 }
-
 .ink-check-path {
   stroke-dasharray: 24;
   stroke-dashoffset: 0;

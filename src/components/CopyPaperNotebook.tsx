@@ -37,6 +37,8 @@ interface CopyPaperNotebookProps {
 
 const DEFAULT_TAB_IDS = new Set(['summary', 'formulas', 'mistakes']);
 
+type SaveState = 'saved' | 'saving' | 'error';
+
 export const CopyPaperNotebook: React.FC<CopyPaperNotebookProps> = ({
   sectionId,
   activeTab,
@@ -54,7 +56,7 @@ export const CopyPaperNotebook: React.FC<CopyPaperNotebookProps> = ({
   const note = useLiveQuery(async () => (await db.notes.get(noteId)) ?? null, [noteId]);
 
   const [title, setTitle] = useState('');
-  const [saveLabel, setSaveLabel] = useState<'saved' | 'saving'>('saved');
+  const [saveState, setSaveState] = useState<SaveState>('saved');
   const saveTimerRef = useRef<number | null>(null);
   const loadedIdRef = useRef<string>('');
   const titleRef = useRef<string>('');
@@ -109,23 +111,27 @@ export const CopyPaperNotebook: React.FC<CopyPaperNotebookProps> = ({
     html: string,
     text: string
   ) => {
-    await db.notes.put({
-      id,
-      sectionId: sec,
-      tabId: tab as NoteTabId,
-      title: pageTitle,
-      contentHtml: html,
-      plainText: text,
-      updatedAt: new Date().toISOString(),
-    });
-    await setSetting('lastOpenedNote', {
-      sectionId: sec,
-      tabId: tab,
-      title: pageTitle || SECTION_META[sec].label,
-      updatedAt: new Date().toISOString(),
-    });
-    setSaveLabel('saved');
-    onNoteSaved?.();
+    try {
+      await db.notes.put({
+        id,
+        sectionId: sec,
+        tabId: tab as NoteTabId,
+        title: pageTitle,
+        contentHtml: html,
+        plainText: text,
+        updatedAt: new Date().toISOString(),
+      });
+      await setSetting('lastOpenedNote', {
+        sectionId: sec,
+        tabId: tab,
+        title: pageTitle || SECTION_META[sec].label,
+        updatedAt: new Date().toISOString(),
+      });
+      setSaveState('saved');
+      onNoteSaved?.();
+    } catch {
+      setSaveState('error');
+    }
   };
 
   const scheduleSave = (
@@ -136,7 +142,7 @@ export const CopyPaperNotebook: React.FC<CopyPaperNotebookProps> = ({
     html: string,
     text: string
   ) => {
-    setSaveLabel('saving');
+    setSaveState('saving');
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(() => {
       void persistNow(id, sec, tab, pageTitle, html, text);
@@ -178,7 +184,7 @@ export const CopyPaperNotebook: React.FC<CopyPaperNotebookProps> = ({
   const handleManualSave = async () => {
     if (!editor) return;
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
-    setSaveLabel('saving');
+    setSaveState('saving');
     await persistNow(noteId, sectionId, activeTab, titleRef.current, editor.getHTML(), editor.getText());
   };
 
@@ -278,15 +284,17 @@ export const CopyPaperNotebook: React.FC<CopyPaperNotebookProps> = ({
               <Download className="h-3 w-3" />
             </button>
             <div className="inline-flex items-center gap-1 text-[11px] text-[#3A6B5C]">
-              <CheckCircle2 className={`h-3.5 w-3.5 ${saveLabel === 'saving' ? 'animate-pulse text-[#C86D51]' : ''}`} />
-              <span className={`hidden sm:inline ${saveLabel === 'saving' ? 'text-[#C86D51]' : 'text-[#3A6B5C]'}`}>
-                {saveLabel === 'saving'
+              <CheckCircle2 className={`h-3.5 w-3.5 ${saveState === 'saving' ? 'animate-pulse text-[#C86D51]' : saveState === 'error' ? 'text-[#A65339]' : ''}`} />
+              <span className={`hidden sm:inline ${saveState === 'saving' ? 'text-[#C86D51]' : saveState === 'error' ? 'text-[#A65339]' : 'text-[#3A6B5C]'}`}>
+                {saveState === 'saving'
                   ? 'Saving…'
-                  : syncStatus === 'synced'
-                    ? 'Saved & synced'
-                    : syncStatus === 'offline'
-                      ? 'Saved offline'
-                      : 'Saved'}
+                  : saveState === 'error'
+                    ? 'Save failed'
+                    : syncStatus === 'synced'
+                      ? 'Saved & synced'
+                      : syncStatus === 'offline'
+                        ? 'Saved offline'
+                        : 'Saved'}
               </span>
             </div>
           </div>

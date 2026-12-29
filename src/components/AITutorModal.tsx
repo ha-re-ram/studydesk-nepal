@@ -150,6 +150,11 @@ function renderFormattedMessage(text: string): React.ReactNode {
   return nodes;
 }
 
+type TutorPhase =
+  | { status: 'idle' }
+  | { status: 'sending' }
+  | { status: 'error'; message: string };
+
 export const AITutorModal: React.FC<AITutorModalProps> = ({
   open,
   onClose,
@@ -165,8 +170,12 @@ export const AITutorModal: React.FC<AITutorModalProps> = ({
   const [workerProxyReady, setWorkerProxyReady] = useState(false);
   const [selectedModel, setSelectedModel] = useState<ModelId>('gemini-3.5-flash-lite');
   const [prompt, setPrompt] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [phase, setPhase] = useState<TutorPhase>({ status: 'idle' });
+  const loading = phase.status === 'sending';
+  const error = phase.status === 'error' ? phase.message : null;
+  const setLoading = (v: boolean) => setPhase(v ? { status: 'sending' } : { status: 'idle' });
+  const setError = (msg: string | null) =>
+    setPhase(msg ? { status: 'error', message: msg } : { status: 'idle' });
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   // Chat history state (persisted in IndexedDB via Dexie)

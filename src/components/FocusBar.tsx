@@ -7,14 +7,17 @@ import {
   Maximize2,
   Menu,
   Minimize2,
+  Moon,
   Pause,
   Play,
   RefreshCw,
   RotateCcw,
   Search,
   Sparkles,
+  Sun,
 } from 'lucide-react';
 import type { SyncStatus } from '../types';
+import type { ThemeMode } from '../lib/theme';
 
 interface FocusBarProps {
   oneThing: string;
@@ -28,6 +31,8 @@ interface FocusBarProps {
   syncStatus: SyncStatus;
   onOpenSyncModal: () => void;
   onOpenAITutor?: () => void;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   mobileView: 'tracker' | 'notebook';
   onChangeMobileView: (view: 'tracker' | 'notebook') => void;
 }
@@ -64,6 +69,8 @@ export const FocusBar: React.FC<FocusBarProps> = ({
   syncStatus,
   onOpenSyncModal,
   onOpenAITutor,
+  theme,
+  onToggleTheme,
   mobileView,
   onChangeMobileView,
 }) => {
@@ -123,14 +130,14 @@ export const FocusBar: React.FC<FocusBarProps> = ({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#E0D9CC] bg-[#FAF7F2]/95 backdrop-blur-md shadow-[0_1px_4px_rgba(43,45,47,0.03)]">
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-5">
+      <div className="flex flex-wrap items-center gap-1.5 px-2.5 py-2 sm:gap-2 sm:px-3 md:px-5">
         {/* Left: mobile menu + Pomodoro */}
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           {!calmMode && (
             <button
               type="button"
               onClick={onOpenMobileMenu}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5DFD3] bg-[#F1EFEA] text-[#2B2D2F] lg:hidden cursor-pointer"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5DFD3] bg-[#F1EFEA] text-[#2B2D2F] lg:hidden cursor-pointer"
               aria-label="Open navigation menu"
             >
               <Menu className="h-4 w-4" />
@@ -138,11 +145,11 @@ export const FocusBar: React.FC<FocusBarProps> = ({
           )}
 
           {/* Pomodoro Pill */}
-          <div className="flex items-center gap-1 rounded-xl border border-[#E5DFD3] bg-[#F5F0E8] px-1.5 py-1">
+          <div className="flex items-center gap-0.5 sm:gap-1 rounded-xl border border-[#E5DFD3] bg-[#F5F0E8] px-1 py-1 sm:px-1.5">
             <button
               type="button"
               onClick={() => switchMode(25)}
-              className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`rounded-lg px-1.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer sm:px-2 ${
                 mode === 25 ? 'bg-[#FAF7F2] text-[#2B2D2F] shadow-xs' : 'text-[#7A756C] hover:text-[#2B2D2F]'
               }`}
             >
@@ -151,7 +158,7 @@ export const FocusBar: React.FC<FocusBarProps> = ({
             <button
               type="button"
               onClick={() => switchMode(50)}
-              className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`hidden xs:inline-flex rounded-lg px-1.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer sm:inline-flex sm:px-2 ${
                 mode === 50 ? 'bg-[#FAF7F2] text-[#2B2D2F] shadow-xs' : 'text-[#7A756C] hover:text-[#2B2D2F]'
               }`}
             >
@@ -270,6 +277,16 @@ export const FocusBar: React.FC<FocusBarProps> = ({
           >
             <SyncIcon className={`h-3.5 w-3.5 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
             <span className="hidden lg:inline">{syncBadge.label}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E5DFD3] bg-[#F1EFEA] text-[#2B2D2F] hover:border-[#C8BFA9] transition-colors cursor-pointer"
+            title={theme === 'dark' ? 'Switch to Light Calm Paper' : 'Switch to Dark Mode'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-[#D49B86]" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
 
           <button

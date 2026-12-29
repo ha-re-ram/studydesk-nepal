@@ -75,7 +75,7 @@ export const DashboardSection: React.FC<DashboardSectionProps> = ({
   return (
     <div className="space-y-6 animate-paper-turn">
       {/* Calm editorial masthead — one clear primary action + quiet secondary links */}
-      <section className="desk-sheet rounded-2xl p-6">
+      <section className="desk-sheet rounded-2xl p-4 sm:p-6">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 max-w-xl">
             <h2 className="font-serif text-[29px] font-semibold tracking-tight text-[#2B2D2F] leading-[1.18]">
