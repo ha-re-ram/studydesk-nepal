@@ -4,7 +4,8 @@ export interface Env {
 }
 
 const GEMINI_INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'] as const;
+const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'] as const;
+type AllowedModel = (typeof ALLOWED_MODELS)[number];
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -104,9 +105,9 @@ export default {
         return json({ error: 'GEMINI_API_KEY Worker secret is not configured yet.' }, 503);
       }
 
-      let body: { prompt?: string };
+      let body: { prompt?: string; model?: string };
       try {
-        body = (await request.json()) as { prompt?: string };
+        body = (await request.json()) as { prompt?: string; model?: string };
       } catch {
         return json({ error: 'Invalid JSON request body.' }, 400);
       }
@@ -115,52 +116,36 @@ export default {
       if (!prompt) return json({ error: 'Prompt is required.' }, 400);
       if (prompt.length > 16000) return json({ error: 'Prompt exceeds maximum length.' }, 400);
 
+      const requestedModel: AllowedModel = ALLOWED_MODELS.includes(body.model as AllowedModel)
+        ? (body.model as AllowedModel)
+        : 'gemini-3.5-flash-lite';
+
+      // Build ordered model queue: user's chosen model first, then automatic fallbacks
+      const queue: AllowedModel[] = [
+        requestedModel,
+        ...ALLOWED_MODELS.filter((m) => m !== requestedModel),
+      ];
+
       let lastErr = '';
 
-      // Attempt 1: gemini-4-hydrogen via Interactions API
-      try {
-        const res = await fetchWithTimeout(
-          GEMINI_INTERACTIONS_URL,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey,
-            },
-            body: JSON.stringify({
-              model: 'gemini-4-hydrogen',
-              input: prompt,
-            }),
-          },
-          18000
-        );
-        const raw = await res.text();
-        if (res.ok) {
-          const parsed = JSON.parse(raw);
-          const reply = extractReplyText(parsed);
-          if (reply) return json({ reply, modelUsed: 'gemini-4-hydrogen' });
-          lastErr = `Empty parse from gemini-4-hydrogen`;
-        } else {
-          lastErr = `gemini-4-hydrogen (${res.status}): ${raw.slice(0, 180)}`;
-        }
-      } catch (e) {
-        lastErr = e instanceof Error ? `gemini-4-hydrogen: ${e.message}` : 'gemini-4-hydrogen failed';
-      }
-
-      // Attempts 2 & 3: reliable fallback via generateContent
-      for (const model of FALLBACK_MODELS) {
+      for (const model of queue) {
         try {
+          const isInteraction = model === 'gemini-4-hydrogen';
           const res = await fetchWithTimeout(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            isInteraction
+              ? GEMINI_INTERACTIONS_URL
+              : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
             {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
                 'x-goog-api-key': apiKey,
               },
-              body: JSON.stringify({
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-              }),
+              body: JSON.stringify(
+                isInteraction
+                  ? { model, input: prompt }
+                  : { contents: [{ role: 'user', parts: [{ text: prompt }] }] }
+              ),
             },
             18000
           );
