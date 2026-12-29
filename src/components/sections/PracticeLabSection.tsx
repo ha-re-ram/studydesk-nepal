@@ -172,8 +172,10 @@ export const PracticeLabSection: React.FC<PracticeLabSectionProps> = ({ onOpenAI
     setSavedMockMsg('Saved straight to your 90-Day Mock Tracker!');
   };
 
-  // --- TAB 3: SUBJECTIVE 10-MARK MODELS + TIMER ---
+  // --- TAB 3: SUBJECTIVE 10-MARK MODELS + INTERVIEW + TIMER ---
   const [subFilter, setSubFilter] = useState<'All' | ExamTag>('All');
+  const [subType, setSubType] = useState<'All' | '10M' | 'Interview'>('All');
+  const [subQuery, setSubQuery] = useState('');
   const [subRevealed, setSubRevealed] = useState<Record<string, boolean>>({});
   const [ansTimerSec, setAnsTimerSec] = useState(12 * 60);
   const [ansRunning, setAnsRunning] = useState(false);
@@ -192,13 +194,17 @@ export const PracticeLabSection: React.FC<PracticeLabSectionProps> = ({ onOpenAI
     return () => window.clearInterval(t);
   }, [ansRunning]);
 
-  const filteredSubj = useMemo(
-    () =>
-      subFilter === 'All'
-        ? SUBJECTIVE_MODELS
-        : SUBJECTIVE_MODELS.filter((s) => s.exam.includes(subFilter)),
-    [subFilter]
-  );
+  const filteredSubj = useMemo(() => {
+    const q = subQuery.trim().toLowerCase();
+    return SUBJECTIVE_MODELS.filter((s) => {
+      if (subFilter !== 'All' && !s.exam.includes(subFilter)) return false;
+      const isInterview = s.marks.toLowerCase().includes('oral') || s.subject.toLowerCase().includes('interview');
+      if (subType === 'Interview' && !isInterview) return false;
+      if (subType === '10M' && isInterview) return false;
+      if (q && !`${s.question} ${s.outline} ${s.subject}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [subFilter, subType, subQuery]);
 
   // --- TAB 5: SUBNET DRILL ---
   const [problem, setProblem] = useState<SubnetProblem>(() => makeSubnetProblem());
@@ -258,7 +264,7 @@ export const PracticeLabSection: React.FC<PracticeLabSectionProps> = ({ onOpenAI
           [
             { id: 'mcqs', label: `MCQ Bank (${ALL_MCQS.length})`, icon: Eye },
             { id: 'quiz', label: 'Timed Quiz', icon: Trophy },
-            { id: 'subjective', label: `10M Subjective (${SUBJECTIVE_MODELS.length})`, icon: Code2 },
+            { id: 'subjective', label: `Subjective & Interview (${SUBJECTIVE_MODELS.length})`, icon: Code2 },
             { id: 'plans', label: 'NTC / NRB / Bank Plans', icon: Layers },
             { id: 'subnet', label: 'CIDR Drill', icon: Network },
           ] as const
@@ -598,49 +604,77 @@ export const PracticeLabSection: React.FC<PracticeLabSectionProps> = ({ onOpenAI
         </div>
       )}
 
-      {/* TAB 3: 10-MARK SUBJECTIVE MODELS */}
+      {/* TAB 3: 10-MARK SUBJECTIVE MODELS & INTERVIEW Q&As */}
       {tab === 'subjective' && (
         <div className="space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5DFD3] bg-[#FCF9F4] p-3">
-            <div className="flex flex-wrap gap-1.5">
-              {EXAM_FILTERS.map((ex) => (
+          <div className="space-y-2.5 rounded-xl border border-[#E5DFD3] bg-[#FCF9F4] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                {(['All', '10M', 'Interview'] as const).map((tp) => (
+                  <button
+                    key={tp}
+                    type="button"
+                    onClick={() => setSubType(tp)}
+                    className={`rounded-lg px-2.5 py-1 text-[11.5px] font-semibold cursor-pointer ${
+                      subType === tp ? 'bg-[#C86D51] text-[#FAF7F2]' : 'bg-[#F1EFEA] text-[#5C5F62]'
+                    }`}
+                  >
+                    {tp === 'All' ? `All (${SUBJECTIVE_MODELS.length})` : tp === '10M' ? '10-Mark Models' : 'Interview Board'}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1.5 rounded-xl bg-[#F5F0E8] px-2.5 py-1">
+                <span className="font-mono text-[12.5px] font-semibold">
+                  {String(Math.floor(ansTimerSec / 60)).padStart(2, '0')}:
+                  {String(ansTimerSec % 60).padStart(2, '0')}
+                </span>
                 <button
-                  key={ex}
                   type="button"
-                  onClick={() => setSubFilter(ex)}
-                  className={`rounded-lg border px-2.5 py-1 text-[11.5px] font-medium cursor-pointer ${
-                    subFilter === ex
-                      ? 'bg-[#2B2D2F] border-[#2B2D2F] text-[#FAF7F2]'
-                      : 'bg-[#FAF7F2] border-[#E5DFD3] text-[#5C5F62]'
-                  }`}
+                  onClick={() => setAnsRunning((r) => !r)}
+                  className="rounded bg-[#3A6B5C] p-1 text-[#FAF7F2] cursor-pointer"
+                  title="12-min subjective writing timer"
                 >
-                  {ex}
+                  {ansRunning ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAnsRunning(false);
+                    setAnsTimerSec(12 * 60);
+                  }}
+                  className="rounded p-1 text-[#7A756C] hover:bg-[#EAE4D9] cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5 rounded-xl bg-[#F5F0E8] px-2.5 py-1">
-              <span className="font-mono text-[12.5px] font-semibold">
-                {String(Math.floor(ansTimerSec / 60)).padStart(2, '0')}:
-                {String(ansTimerSec % 60).padStart(2, '0')}
-              </span>
-              <button
-                type="button"
-                onClick={() => setAnsRunning((r) => !r)}
-                className="rounded bg-[#3A6B5C] p-1 text-[#FAF7F2] cursor-pointer"
-                title="12-min subjective writing timer"
-              >
-                {ansRunning ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAnsRunning(false);
-                  setAnsTimerSec(12 * 60);
-                }}
-                className="rounded p-1 text-[#7A756C] hover:bg-[#EAE4D9] cursor-pointer"
-              >
-                <RotateCcw className="h-3 w-3" />
-              </button>
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="flex flex-1 items-center gap-2 rounded-lg border border-[#DCD5C7] bg-[#FAF7F2] px-2.5 py-1.5">
+                <Search className="h-3.5 w-3.5 text-[#8A857C]" />
+                <input
+                  value={subQuery}
+                  onChange={(e) => setSubQuery(e.target.value)}
+                  placeholder="Search FTTH, RTGS, TCP, DMA, ETA 2063, ransomware…"
+                  className="w-full bg-transparent text-[12.5px] text-[#2B2D2F] outline-none"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {EXAM_FILTERS.map((ex) => (
+                  <button
+                    key={ex}
+                    type="button"
+                    onClick={() => setSubFilter(ex)}
+                    className={`rounded-lg border px-2 py-1 text-[11px] font-medium cursor-pointer ${
+                      subFilter === ex
+                        ? 'bg-[#2B2D2F] border-[#2B2D2F] text-[#FAF7F2]'
+                        : 'bg-[#FAF7F2] border-[#E5DFD3] text-[#5C5F62]'
+                    }`}
+                  >
+                    {ex}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 

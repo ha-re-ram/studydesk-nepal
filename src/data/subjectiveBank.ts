@@ -1,6 +1,7 @@
 import type { SubjectiveModel } from './mcqBankTypes';
+import { EXTRA_SUBJECTIVE_MODELS } from './subjectiveExtra';
 
-export const SUBJECTIVE_MODELS: SubjectiveModel[] = [
+const BASE_SUBJECTIVE_MODELS: SubjectiveModel[] = [
   {
     id: 'sub-1',
     exam: ['Lok Sewa', 'NRB', 'NTC'],
@@ -127,6 +128,11 @@ export const SUBJECTIVE_MODELS: SubjectiveModel[] = [
 3. FORENSICS & PATCH: Identify vector (phishing, unpatched VPN/API), patch & rotate privileged credentials.
 4. REPORT: Escalate to management, NRB/CERT regulatory teams & publish post-mortem lessons.`,
   },
+];
+
+export const SUBJECTIVE_MODELS: SubjectiveModel[] = [
+  ...BASE_SUBJECTIVE_MODELS,
+  ...EXTRA_SUBJECTIVE_MODELS,
 ];
 
 export interface ExamPrepTrack {
