@@ -4,7 +4,7 @@ export interface Env {
 }
 
 const GEMINI_INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'] as const;
+const FALLBACK_MODELS = ['gemini-3.8-flash', 'gemini-2.5-flash'] as const;
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
