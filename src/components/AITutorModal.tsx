@@ -17,6 +17,107 @@ interface AITutorModalProps {
   onClose: () => void;
   activeSection: SectionId;
   activeNoteTab: string;
+  overallReadiness?: number;
+  streak?: number;
+  oneThing?: string;
+}
+
+/** Lightweight safe Markdown renderer for calm-paper Gemini responses */
+function renderFormattedMessage(text: string): React.ReactNode {
+  const lines = text.split('\n');
+  const nodes: React.ReactNode[] = [];
+  let inCode = false;
+  let codeLines: string[] = [];
+
+  const renderInline = (str: string): React.ReactNode[] => {
+    const parts = str.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    return parts.map((p, i) => {
+      if (p.startsWith('**') && p.endsWith('**')) {
+        return <strong key={i} className="font-semibold text-[#2B2D2F]">{p.slice(2, -2)}</strong>;
+      }
+      if (p.startsWith('`') && p.endsWith('`')) {
+        return (
+          <code key={i} className="rounded bg-[#EFECE4] px-1 py-0.5 font-mono text-[11.5px] text-[#3A6B5C]">
+            {p.slice(1, -1)}
+          </code>
+        );
+      }
+      return <React.Fragment key={i}>{p}</React.Fragment>;
+    });
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const line = rawLine.trimEnd();
+    if (line.trim().startsWith('```')) {
+      if (inCode) {
+        nodes.push(
+          <pre key={`code-${idx}`} className="my-2 overflow-x-auto rounded-lg border border-[#E5DFD3] bg-[#F1EFEA] p-2.5 font-mono text-[11.5px] leading-relaxed text-[#2B2D2F]">
+            {codeLines.join('\n')}
+          </pre>
+        );
+        codeLines = [];
+        inCode = false;
+      } else {
+        inCode = true;
+      }
+      return;
+    }
+    if (inCode) {
+      codeLines.push(rawLine);
+      return;
+    }
+    if (/^-{3,}$/.test(line.trim())) {
+      nodes.push(<hr key={`hr-${idx}`} className="my-2 border-[#E5DFD3]" />);
+      return;
+    }
+    if (line.startsWith('### ')) {
+      nodes.push(
+        <h4 key={`h3-${idx}`} className="mt-2.5 mb-1 font-serif text-[14.5px] font-semibold text-[#3A6B5C]">
+          {renderInline(line.slice(4))}
+        </h4>
+      );
+      return;
+    }
+    if (line.startsWith('## ')) {
+      nodes.push(
+        <h3 key={`h2-${idx}`} className="mt-2.5 mb-1 font-serif text-[15.5px] font-semibold text-[#2B2D2F]">
+          {renderInline(line.slice(3))}
+        </h3>
+      );
+      return;
+    }
+    const bulletMatch = line.match(/^\s*[*-]\s+(.*)$/);
+    if (bulletMatch) {
+      nodes.push(
+        <div key={`b-${idx}`} className="flex items-start gap-2 pl-1.5 my-0.5">
+          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C86D51]" />
+          <span>{renderInline(bulletMatch[1])}</span>
+        </div>
+      );
+      return;
+    }
+    const numMatch = line.match(/^\s*(\d+\.)\s+(.*)$/);
+    if (numMatch) {
+      nodes.push(
+        <div key={`n-${idx}`} className="flex items-start gap-2 pl-1 my-0.5">
+          <span className="font-mono text-[12px] font-semibold text-[#3A6B5C] shrink-0">{numMatch[1]}</span>
+          <span>{renderInline(numMatch[2])}</span>
+        </div>
+      );
+      return;
+    }
+    if (line.trim() === '') {
+      nodes.push(<div key={`sp-${idx}`} className="h-1.5" />);
+      return;
+    }
+    nodes.push(
+      <p key={`p-${idx}`} className="my-0.5 leading-relaxed">
+        {renderInline(line)}
+      </p>
+    );
+  });
+
+  return nodes;
 }
 
 interface ChatMsg {
@@ -31,6 +132,9 @@ export const AITutorModal: React.FC<AITutorModalProps> = ({
   onClose,
   activeSection,
   activeNoteTab,
+  overallReadiness = 0,
+  streak = 0,
+  oneThing = '',
 }) => {
   const [tab, setTab] = useState<'gemini' | 'notebooklm'>('gemini');
   const [apiKey, setApiKey] = useState(() => localStorage.getItem(GEMINI_KEY_STORAGE) ?? '');
@@ -85,7 +189,34 @@ export const AITutorModal: React.FC<AITutorModalProps> = ({
     setPrompt('');
     setLoading(true);
 
-    const fullPrompt = `You are a calm, concise Nepal Engineering Council (NEC), Lok Sewa, NTC, NRB, and Govt Bank exam tutor. Give structured answers with bullet points, formulas, or 10-mark diagrams when helpful.\n\nRecent context:\n${nextHistory
+    // Load live user profile context from IndexedDB so Gemini knows the student personally
+    const profileRow = await db.settings.get('userProfile');
+    const prof = (profileRow?.value ?? {}) as Record<string, unknown>;
+    const masteredRow = await db.settings.get('masteredQuestions');
+    const masteredCount = Array.isArray(masteredRow?.value) ? masteredRow.value.length : 0;
+
+    const studentContext = [
+      `Name: ${String(prof.fullName || 'Hareram Kushwaha')}`,
+      `Degree: ${String(prof.degree || 'B.E. / B.Tech Computer Science & Engineering')}`,
+      `University: ${String(prof.college || 'KPRIET / Anna University, Chennai')}`,
+      `CGPA/Credits: ${String(prof.cgpaCredits || '7.9 CGPA • 165 Credits')}`,
+      `Home District: ${String(prof.homeDistrict || 'Parsa, Nepal (Madhesi Quota eligible)')}`,
+      `Daily Study Goal: ${String(prof.dailyGoalHours || '4.5')} hrs/day`,
+      `Target Exams: ${Array.isArray(prof.targetExams) ? prof.targetExams.join(', ') : 'NEC License, Lok Sewa Computer Engineer/Officer, NTC Level 7, NRB IT Asst Director, Govt Banks, Sakha Adhikrit'}`,
+      `Current Readiness: ${overallReadiness}% | MCQs Mastered: ${masteredCount} | Study Streak: ${streak} days`,
+      oneThing ? `Today's 1-Thing: ${oneThing}` : '',
+      `Current StudyDesk Section: ${activeSection}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const fullPrompt = `You are StudyDesk Tutor — the student's personal mentor who ALREADY knows their profile below. Do NOT ask them for their academic background or target exams again. Give calm, direct, well-structured, concise answers tailored specifically to their background and exams.
+
+STUDENT PROFILE:
+${studentContext}
+
+CONVERSATION:
+${nextHistory
       .slice(-4)
       .map((m) => `${m.role === 'user' ? 'Student' : 'Tutor'}: ${m.text}`)
       .join('\n\n')}`;
@@ -295,13 +426,13 @@ export const AITutorModal: React.FC<AITutorModalProps> = ({
                   className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
                 >
                   <div
-                    className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                    className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
                       m.role === 'user'
-                        ? 'bg-[#3A6B5C] text-[#FAF7F2]'
+                        ? 'whitespace-pre-wrap bg-[#3A6B5C] text-[#FAF7F2]'
                         : 'border border-[#E5DFD3] bg-[#FCF9F4] text-[#2B2D2F]'
                     }`}
                   >
-                    {m.text}
+                    {m.role === 'assistant' ? renderFormattedMessage(m.text) : m.text}
                   </div>
                   {m.role === 'assistant' && idx > 0 && (
                     <button

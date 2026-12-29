@@ -306,6 +306,9 @@ export default function App() {
         onClose={() => setAiModalOpen(false)}
         activeSection={activeSection}
         activeNoteTab={activeNoteTab}
+        overallReadiness={overallReadiness}
+        streak={streak}
+        oneThing={oneThing}
       />
     </div>
   );
