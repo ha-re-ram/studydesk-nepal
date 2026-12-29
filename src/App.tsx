@@ -190,7 +190,7 @@ export default function App() {
         <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(390px,0.85fr)] overflow-hidden">
           {/* Left Pane: Active Section Tracker */}
           <div
-            className={`min-h-0 overflow-y-auto px-4 py-5 md:px-6 md:py-6 ${
+            className={`desk-canvas min-h-0 overflow-y-auto px-4 py-5 md:px-6 md:py-6 ${
               mobileView === 'notebook' ? 'hidden lg:block' : 'block'
             }`}
           >

@@ -85,17 +85,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Readiness widget */}
       {!collapsed && (
-        <div className="mx-3 mt-3 flex items-center gap-3 rounded-xl border border-[#E2DCD0] bg-[#FAF7F2] px-3 py-2.5">
-          <ProgressRing value={overallReadiness} size={48} strokeWidth={5} />
+        <div className="mx-3 mt-3 flex items-center gap-3 rounded-xl border border-[#DFD8CA] bg-[#FAF7F2]/90 px-3 py-2.5 shadow-[0_1px_2px_rgba(43,45,47,0.03)]">
+          <ProgressRing value={overallReadiness} size={46} strokeWidth={5} />
           <div className="min-w-0">
-            <div className="text-[12px] font-semibold text-[#2B2D2F]">Master Readiness</div>
-            <div className="text-[11px] text-[#7A756C]">Live synced across sections</div>
+            <div className="text-[12px] font-semibold tracking-tight text-[#2B2D2F]">Master Readiness</div>
+            <div className="text-[11px] text-[#7A756C]">Synced across all sections</div>
           </div>
         </div>
       )}
 
       {/* Navigation list */}
-      <nav className="mt-3 flex-1 space-y-1 overflow-y-auto px-2.5">
+      <nav className="mt-3 flex-1 space-y-0.5 overflow-y-auto px-2.5" aria-label="Main sections">
         {NAV_ITEMS.map(({ id, icon: Icon }) => {
           const active = activeSection === id;
           const pct = sectionProgress[id] ?? 0;
@@ -107,11 +107,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onSelectSection(id);
                 onCloseMobile();
               }}
+              aria-current={active ? 'page' : undefined}
               title={collapsed ? SECTION_META[id].label : undefined}
-              className={`group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all cursor-pointer ${
+              className={`group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all duration-150 cursor-pointer active:scale-[0.99] ${
                 active
-                  ? 'bg-[#FAF7F2] text-[#2B2D2F] shadow-xs border border-[#DFD8CA]'
-                  : 'text-[#5C5F62] border border-transparent hover:bg-[#E8E4DB] hover:text-[#2B2D2F]'
+                  ? 'nav-bookmark-active bg-[#FAF7F2] text-[#2B2D2F] shadow-[0_1px_3px_rgba(43,45,47,0.06)] border border-[#DDD6C7]'
+                  : 'text-[#5C5F62] border border-transparent hover:bg-[#E7E2D8]/80 hover:text-[#2B2D2F]'
               } ${collapsed ? 'justify-center px-0' : ''}`}
             >
               <Icon

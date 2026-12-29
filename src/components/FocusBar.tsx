@@ -122,8 +122,8 @@ export const FocusBar: React.FC<FocusBarProps> = ({
   const SyncIcon = syncBadge.icon;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E5DFD3] bg-[#FAF7F2]/95 backdrop-blur-sm">
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-4">
+    <header className="sticky top-0 z-30 border-b border-[#E0D9CC] bg-[#FAF7F2]/95 backdrop-blur-md shadow-[0_1px_4px_rgba(43,45,47,0.03)]">
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-5">
         {/* Left: mobile menu + Pomodoro */}
         <div className="flex items-center gap-2">
           {!calmMode && (

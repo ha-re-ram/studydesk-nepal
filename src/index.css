@@ -38,6 +38,51 @@ body,
   color: var(--paper-ink);
   font-family: var(--font-sans);
   line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Unified accessible keyboard focus ring across all interactive elements */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--paper-terracotta);
+  outline-offset: 2px;
+}
+
+/* Quiet architectural desk canvas (subtle warm stationery texture, zero harshness) */
+.desk-canvas {
+  background-color: #FAF7F2;
+  background-image: radial-gradient(rgba(165, 152, 132, 0.16) 0.75px, transparent 0.75px);
+  background-size: 20px 20px;
+}
+
+/* Signature printed-sheet surface with restrained physical paper shadow */
+.desk-sheet {
+  background-color: #FCF9F4;
+  border: 1px solid #E3DCCF;
+  box-shadow:
+    0 1px 2px rgba(43, 45, 47, 0.03),
+    0 8px 24px -16px rgba(43, 45, 47, 0.10);
+}
+
+/* Hairline-ruled ledger list — eliminates nested box clutter */
+.desk-ledger > li + li,
+.desk-ledger > button + button {
+  border-top: 1px solid #EBE5D9;
+}
+
+/* Subtle active ink-bookmark indicator */
+.nav-bookmark-active {
+  position: relative;
+}
+.nav-bookmark-active::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background-color: #C86D51;
 }
 
 /* Custom calm scrollbars */
