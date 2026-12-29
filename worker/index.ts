@@ -4,7 +4,12 @@ export interface Env {
 }
 
 const GEMINI_INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'] as const;
+const ALLOWED_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-4-hydrogen',
+  'gemini-4-helium',
+] as const;
 type AllowedModel = (typeof ALLOWED_MODELS)[number];
 
 function json(data: unknown, status = 200): Response {
@@ -130,7 +135,7 @@ export default {
 
       for (const model of queue) {
         try {
-          const isInteraction = model === 'gemini-4-hydrogen';
+          const isInteraction = model === 'gemini-4-hydrogen' || model === 'gemini-4-helium';
           const res = await fetchWithTimeout(
             isInteraction
               ? GEMINI_INTERACTIONS_URL
@@ -147,7 +152,7 @@ export default {
                   : { contents: [{ role: 'user', parts: [{ text: prompt }] }] }
               ),
             },
-            18000
+            isInteraction ? 35000 : 22000
           );
           const raw = await res.text();
           if (res.ok) {

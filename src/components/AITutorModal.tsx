@@ -43,6 +43,7 @@ const MODEL_OPTIONS = [
   { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite (Fast)' },
   { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (Balanced)' },
   { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Deep)' },
+  { id: 'gemini-4-helium', label: 'Gemini 4 Helium (Reasoning)' },
 ] as const;
 
 type ModelId = (typeof MODEL_OPTIONS)[number]['id'];
@@ -318,7 +319,7 @@ ${nextHistory
         reply = data.reply ?? reply;
         if (data.modelUsed) modelUsed = data.modelUsed;
       } else {
-        const isInteraction = selectedModel === 'gemini-4-hydrogen';
+        const isInteraction = selectedModel === 'gemini-4-hydrogen' || selectedModel === 'gemini-4-helium';
         const res = await fetch(
           isInteraction
             ? 'https://generativelanguage.googleapis.com/v1beta/interactions'
